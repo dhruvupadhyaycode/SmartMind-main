@@ -1,0 +1,56 @@
+[project]
+name = "trademind"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.5",
+    "anthropic>=0.40",
+    "httpx>=0.27",
+    "ccxt>=4.4",
+    "pandas>=2.2",
+    "sqlalchemy[asyncio]>=2.0",
+    "asyncpg>=0.29",
+    "alembic>=1.13",
+    "redis>=5.0",
+    "apscheduler>=3.11,<4",
+    "dqflow>=0.5.0",
+    "matplotlib>=3.9,<4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.7",
+    "hypothesis>=6.100",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = [".", "services"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+# Each few-shot JSON example must stay on one physical line - a real line
+# break inside the string would embed a literal newline the model could
+# imitate, producing invalid JSON (see git history for the incident).
+"services/llm_service/app/prompts/v1.py" = ["E501"]
+# Inline-CSS HTML email template (services/notifier/app/main.py's
+# _render_weekly_html and helpers) - one element per physical line reads
+# far better than wrapping mid `style="..."` attribute, and unlike the
+# JSON case above, HTML collapses insignificant whitespace so a wrapped
+# line would be harmless anyway; this is a readability call, not a
+# correctness one.
+"services/notifier/app/main.py" = ["E501"]

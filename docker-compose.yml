@@ -1,0 +1,343 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: trademind
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-trademind}
+      POSTGRES_DB: trademind
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trademind"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - core_net
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6382:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - core_net
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  migrate:
+    build:
+      context: .
+      dockerfile: migrations/Dockerfile
+    environment:
+      POSTGRES_DSN: postgresql+asyncpg://trademind:${POSTGRES_PASSWORD:-trademind}@postgres:5432/trademind
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - core_net
+    restart: "no"
+
+  # Isolated Zone (PROJECT.md Section 3): no exchange credentials, no route
+  # to freqtrade or risk_engine — enforced here by network segmentation,
+  # not just convention. Only ever calls out to the configured LLM
+  # provider's API (currently the anthropic provider). The "ollama" provider
+  # (services/llm_service/app/llm/providers/ollama_provider.py) is retained
+  # in code but its self-hosted runtime is no longer deployed here — CPU
+  # inference on the shared VPS could not keep up (see PROJECT.md 8.4). To
+  # bring it back, re-add an `ollama` service on `llm_net` and point
+  # OLLAMA_BASE_URL at it.
+  llm_service:
+    build:
+      context: .
+      dockerfile: services/llm_service/Dockerfile
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5}
+      # OLLAMA_BASE_URL / OLLAMA_MODEL default from common/config.py's
+      # LLMServiceSettings — only set them here if a local ollama runtime is
+      # re-added (see the comment above this service).
+      ANALYZE_TIMEOUT_SECONDS: ${ANALYZE_TIMEOUT_SECONDS:-450}
+      # Skip LLM calls the deterministic rubric would override to HOLD
+      # anyway (validators/prefilter.py). Set false to call on every cycle.
+      LLM_PREFILTER_ENABLED: ${LLM_PREFILTER_ENABLED:-true}
+    ports:
+      - "127.0.0.1:8001:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      # The shared VPS is memory-bandwidth contended (PROJECT.md 8.4): a
+      # cold `uvicorn` import of the FastAPI app routinely takes 40-70s here
+      # while every other container boots at once. start_period must cover
+      # that — failed probes inside it don't count, so `docker compose up`
+      # won't mark the container unhealthy and abort the deploy before the
+      # app finishes importing. Keep in sync with the other app services.
+      start_period: 120s
+    networks:
+      - llm_net
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: services/scheduler/Dockerfile
+    environment:
+      POSTGRES_DSN: postgresql+asyncpg://trademind:${POSTGRES_PASSWORD:-trademind}@postgres:5432/trademind
+      REDIS_URL: redis://redis:6379/0
+      LLM_SERVICE_URL: http://llm_service:8000/analyze
+      TIMEFRAME: ${TIMEFRAME:-5m}
+      CANDLE_SETTLE_SECOND: ${CANDLE_SETTLE_SECOND:-15}
+      SYMBOL_STAGGER_SECONDS: ${SYMBOL_STAGGER_SECONDS:-70}
+      LLM_REQUEST_TIMEOUT_SECONDS: ${LLM_REQUEST_TIMEOUT_SECONDS:-455}
+      LLM_OHLCV_WINDOW: ${LLM_OHLCV_WINDOW:-4}
+      # Telegram-page the operator after N consecutive /analyze cycles that
+      # produced no signal (timeout / transport failure / provider error).
+      # 0 disables. See common/config.py SchedulerSettings.
+      LLM_TIMEOUT_ALERT_THRESHOLD: ${LLM_TIMEOUT_ALERT_THRESHOLD:-5}
+      # Comma-separated (common/config.py's SchedulerSettings splits it) —
+      # must mirror freqtrade's PAIR_WHITELIST_JSON below so the two
+      # services never disagree on which symbols are actually tradable.
+      SYMBOLS: ${SYMBOLS:-BTC/USDT,ETH/USDT,BNB/USDT,XRP/USDT}
+      # Must mirror llm_service's own LLM_PROVIDER / ANTHROPIC_MODEL defaults
+      # (PROJECT.md Section 8.4) — the Scheduler computes the *effective* LLM
+      # config (these env defaults layered with any persisted
+      # `PATCH /config/llm` override) and forwards it per-request, since
+      # llm_service itself has no DB access to read overrides directly
+      # (Section 3: Isolated Zone stays off core_net). A mismatch here would
+      # silently diverge from what llm_service is actually configured with
+      # whenever no DB override exists yet. The OLLAMA_* knobs default from
+      # common/config.py and only need setting here if a local ollama
+      # runtime is re-added (see the llm_service comment).
+      LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      llm_service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 120s  # see llm_service — slow cold boot on the shared VPS
+    networks:
+      - core_net
+      - llm_net
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  # Core Trading Zone (PROJECT.md Section 3): holds exchange config, sole
+  # path to execution. Never on llm_net.
+  freqtrade:
+    build:
+      context: .
+      dockerfile: freqtrade/Dockerfile
+    environment:
+      BINANCE_API_KEY: ${BINANCE_API_KEY:-}
+      BINANCE_API_SECRET: ${BINANCE_API_SECRET:-}
+      FREQTRADE_API_USER: ${FREQTRADE_API_USER:-}
+      FREQTRADE_API_PASS: ${FREQTRADE_API_PASS:-}
+      FREQTRADE_JWT_SECRET: ${FREQTRADE_JWT_SECRET:-}
+      WEBHOOK_URL: ${WEBHOOK_URL:-http://admin_api:8000/webhooks/freqtrade}
+      WEBHOOK_SHARED_SECRET: ${WEBHOOK_SHARED_SECRET:-}
+      DRY_RUN: ${DRY_RUN:-true}
+      # Must mirror the scheduler's SYMBOLS above — docker-entrypoint.sh
+      # turns this comma-separated value into pair_whitelist's JSON array.
+      SYMBOLS: ${SYMBOLS:-BTC/USDT,ETH/USDT,BNB/USDT,XRP/USDT}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - freqtrade_data:/freqtrade/db
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/v1/ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 120s  # see llm_service — slow cold boot on the shared VPS
+    networks:
+      - core_net
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  risk_engine:
+    build:
+      context: .
+      dockerfile: services/risk_engine/Dockerfile
+    environment:
+      POSTGRES_DSN: postgresql+asyncpg://trademind:${POSTGRES_PASSWORD:-trademind}@postgres:5432/trademind
+      REDIS_URL: redis://redis:6379/0
+      FREQTRADE_API_URL: http://freqtrade:8080
+      FREQTRADE_API_USER: ${FREQTRADE_API_USER:-}
+      FREQTRADE_API_PASS: ${FREQTRADE_API_PASS:-}
+      BINANCE_API_KEY: ${BINANCE_API_KEY:-}
+      BINANCE_API_SECRET: ${BINANCE_API_SECRET:-}
+      DRY_RUN: ${DRY_RUN:-true}
+      SIGNAL_MAX_AGE_MINUTES: ${SIGNAL_MAX_AGE_MINUTES:-65}
+      BALANCE_REFRESH_INTERVAL_SECONDS: ${BALANCE_REFRESH_INTERVAL_SECONDS:-30}
+      RECONCILIATION_INTERVAL_SECONDS: ${RECONCILIATION_INTERVAL_SECONDS:-60}
+      RECONCILIATION_ORDER_AGE_MINUTES: ${RECONCILIATION_ORDER_AGE_MINUTES:-10}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      freqtrade:
+        condition: service_healthy
+    networks:
+      - core_net
+    healthcheck:
+      test: ["CMD-SHELL", "kill -0 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 90s  # see llm_service — slow cold boot on the shared VPS
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  admin_api:
+    build:
+      context: .
+      dockerfile: services/admin_api/Dockerfile
+    environment:
+      POSTGRES_DSN: postgresql+asyncpg://trademind:${POSTGRES_PASSWORD:-trademind}@postgres:5432/trademind
+      REDIS_URL: redis://redis:6379/0
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      WEBHOOK_SHARED_SECRET: ${WEBHOOK_SHARED_SECRET:-}
+      LLM_SERVICE_URL: http://llm_service:8000/analyze
+      # Status pair coverage must match the Scheduler and Freqtrade
+      # whitelist; SchedulerSettings reads the same comma-separated value.
+      SYMBOLS: ${SYMBOLS:-BTC/USDT,ETH/USDT,BNB/USDT,XRP/USDT}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      llm_service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 120s  # see llm_service — slow cold boot on the shared VPS
+    networks:
+      - core_net
+      - llm_net
+      - admin_net
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  # Administration Zone browser console. Nginx serves the compiled React
+  # application and proxies /api to admin_api. The operator supplies the API
+  # key in the browser session; no secret is injected into this container.
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      admin_api:
+        condition: service_healthy
+    networks:
+      - admin_net
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  # Administration Zone (PROJECT.md Section 3): outbound-only to Telegram
+  # and admin_api; never touches Freqtrade/Binance credentials, and never
+  # writes kill-switch state itself — slash commands call back into
+  # admin_api's own endpoint (Section 11).
+  notifier:
+    build:
+      context: .
+      dockerfile: services/notifier/Dockerfile
+    environment:
+      POSTGRES_DSN: postgresql+asyncpg://trademind:${POSTGRES_PASSWORD:-trademind}@postgres:5432/trademind
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      ADMIN_API_URL: ${ADMIN_API_URL:-http://admin_api:8000}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      DAILY_PNL_REPORT_HOUR_UTC: ${DAILY_PNL_REPORT_HOUR_UTC:-0}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      EMAIL_TO: ${EMAIL_TO:-}
+      WEEKLY_EMAIL_ARCHIVE_REPOSITORY: ${WEEKLY_EMAIL_ARCHIVE_REPOSITORY:-}
+      WEEKLY_PNL_REPORT_WEEKDAY_UTC: ${WEEKLY_PNL_REPORT_WEEKDAY_UTC:-0}
+      WEEKLY_PNL_REPORT_HOUR_UTC: ${WEEKLY_PNL_REPORT_HOUR_UTC:-8}
+      WIKI_REPORT_REPOSITORY: ""  # Public Wiki publication retired
+      WIKI_REPORT_TOKEN: ""
+      PRIVATE_REPORT_REPOSITORY: ${PRIVATE_REPORT_REPOSITORY:-}
+      PRIVATE_REPORT_TOKEN: ${PRIVATE_REPORT_TOKEN:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      admin_api:
+        condition: service_healthy
+    networks:
+      - core_net
+    healthcheck:
+      test: ["CMD-SHELL", "kill -0 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 90s  # see llm_service — slow cold boot on the shared VPS
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+networks:
+  core_net:
+  llm_net:
+  admin_net:
+
+volumes:
+  postgres_data:
+  redis_data:
+  freqtrade_data:
