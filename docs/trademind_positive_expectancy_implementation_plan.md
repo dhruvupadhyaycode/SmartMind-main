@@ -1,4 +1,4 @@
-# TradeMind — Positive Expectancy: Implementation Plan
+# Smart Trade — Positive Expectancy: Implementation Plan
 
 | | |
 |---|---|
@@ -14,13 +14,13 @@
 
 `docs/trademind_positive_expectancy_plan.md` describes *what* a positive-expectancy system needs (R, journal, performance engine, regime analysis, trade score, expectancy filter, sizing, validation, paper trading, feedback loop). This document maps each of those onto **this specific codebase** — exact files, exact migrations, exact tests — and sequences the work as a series of small, independently shippable, additive-only PRs, per AGENTS.md's "implement one phase at a time" and "keep changes small and reviewable."
 
-Section 1 is a gap analysis: for every concept in the vision doc, what already exists in TradeMind today and what's missing. Section 2 states the design decisions this plan makes where the vision doc is ambiguous relative to this codebase's actual architecture, with rationale — read this before implementing anything, since it changes file-level details in Section 4. Section 3 is the concrete schema/migration plan. Section 4 is the milestone-by-milestone build plan. Section 5 specifies exactly what must land in the audit trail for each new value this plan introduces. Section 6 covers rollout safety specific to a live-money system. Section 7 is testing strategy. Section 8 is sequencing. Section 9 records the operator's confirmed decisions (all open questions are resolved as of 2026-08-15).
+Section 1 is a gap analysis: for every concept in the vision doc, what already exists in Smart Trade today and what's missing. Section 2 states the design decisions this plan makes where the vision doc is ambiguous relative to this codebase's actual architecture, with rationale — read this before implementing anything, since it changes file-level details in Section 4. Section 3 is the concrete schema/migration plan. Section 4 is the milestone-by-milestone build plan. Section 5 specifies exactly what must land in the audit trail for each new value this plan introduces. Section 6 covers rollout safety specific to a live-money system. Section 7 is testing strategy. Section 8 is sequencing. Section 9 records the operator's confirmed decisions (all open questions are resolved as of 2026-08-15).
 
 ---
 
 ## 1. Current-state gap analysis
 
-| Vision-doc concept | Status in TradeMind today | Where |
+| Vision-doc concept | Status in Smart Trade today | Where |
 |---|---|---|
 | Account equity | ✅ Live, authenticated, no fallback | `risk_engine/app/account_state.py`, `common/account_balance.py` |
 | Risk % per trade | ✅ | `RiskConfig.risk_per_trade_pct` (`common/config.py`) |
@@ -50,7 +50,7 @@ Section 1 is a gap analysis: for every concept in the vision doc, what already e
 
 ## 2. Design decisions this plan makes
 
-The vision doc is intentionally implementation-agnostic. These decisions resolve it against TradeMind's actual architecture and constraints. Each is a deliberate choice with a stated rationale — flag disagreement before implementation starts (see Section 8).
+The vision doc is intentionally implementation-agnostic. These decisions resolve it against Smart Trade's actual architecture and constraints. Each is a deliberate choice with a stated rationale — flag disagreement before implementation starts (see Section 8).
 
 ### D1 — R_multiple's denominator is *actual* per-trade risk, not the nominal account-level budget
 

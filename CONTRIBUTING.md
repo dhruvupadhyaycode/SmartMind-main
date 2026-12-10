@@ -1,4 +1,4 @@
-# Hướng dẫn tham gia dự án TradeMind
+# Hướng dẫn tham gia dự án Smart Trade
 
 Tài liệu này hướng dẫn từ lúc clone repo đến lúc mở Pull Request (PR) đầu tiên.
 

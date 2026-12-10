@@ -206,7 +206,7 @@ async def _handle_exit_fill(session: AsyncSession, payload: FreqtradeWebhookPayl
         )
         return
 
-    # ROI and stop-loss are Freqtrade-owned safety exits, so no TradeMind
+    # ROI and stop-loss are Freqtrade-owned safety exits, so no Smart Trade
     # SELL order exists before their webhook arrives. Anchor a synthetic,
     # fully-audited exit order to the entry decision/trace in that case.
     if order is None:

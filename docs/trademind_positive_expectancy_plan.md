@@ -1,8 +1,8 @@
-# TradeMind — Positive Expectancy Trading System Plan
+# Smart Trade — Positive Expectancy Trading System Plan
 
 ## Objective
 
-Build TradeMind around **Positive Expectancy**, not Win Rate alone.
+Build Smart Trade around **Positive Expectancy**, not Win Rate alone.
 
 The goal is to identify trading setups that have a statistically positive edge, control risk with `R`, allocate position size based on risk, and validate every strategy through out-of-sample testing before real-money deployment.
 

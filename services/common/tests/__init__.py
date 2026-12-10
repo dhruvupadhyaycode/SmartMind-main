@@ -1,1 +1,1 @@
-"""Tests for the shared TradeMind package."""
+"""Tests for the shared Smart Trade package."""

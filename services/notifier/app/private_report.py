@@ -165,7 +165,7 @@ def render_private_report(report: PrivateWeeklyReport) -> str:
     summary = summary.replace(
         "<!-- trademind-public-report-v1 -->", "<!-- trademind-private-report-v1 -->"
     )
-    summary = summary.replace("# TradeMind — Báo cáo vận hành tuần", "# TradeMind — Báo cáo nội bộ")
+    summary = summary.replace("# Smart Trade — Báo cáo vận hành tuần", "# Smart Trade — Báo cáo nội bộ")
     summary = summary[: summary.index("Bản công khai chỉ công bố")]
     summary = summary.replace(
         "không tính lãi/lỗ chưa chốt. Số dư và chế độ vận hành không được công bố.",

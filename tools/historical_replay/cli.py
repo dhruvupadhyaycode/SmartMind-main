@@ -10,7 +10,7 @@ from .simulator import ReplaySimulator
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Offline mechanical replay of TradeMind risk and execution controls"
+        description="Offline mechanical replay of Smart Trade risk and execution controls"
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 

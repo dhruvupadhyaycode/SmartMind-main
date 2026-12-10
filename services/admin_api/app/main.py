@@ -23,7 +23,7 @@ from .routers import status as status_router
 configure_json_logging()
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="TradeMind Admin API")
+app = FastAPI(title="Smart Trade Admin API")
 app.include_router(webhooks.router)
 app.include_router(status_router.router)
 app.include_router(signals.router)

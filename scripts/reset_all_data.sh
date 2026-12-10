@@ -35,7 +35,7 @@ compose=(docker compose "${compose_files[@]}")
 
 data_volumes=(trademind_postgres_data trademind_redis_data trademind_freqtrade_data)
 
-echo "This will PERMANENTLY DELETE all TradeMind trading data:"
+echo "This will PERMANENTLY DELETE all Smart Trade trading data:"
 echo "  - Postgres: signals, risk_decisions, orders, positions, audit_events"
 echo "  - Freqtrade's dry-run trade ledger"
 echo "  - All Redis state (kill switch, locks, cooldowns, idempotency keys)"

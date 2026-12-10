@@ -1,4 +1,4 @@
-# TradeMind chạy thế nào?
+# Smart Trade chạy thế nào?
 
 Một con bot tự mua bán coin trên Binance. Mỗi giờ nó xem giá, hỏi AI, rồi để một "người gác cổng" quyết định có được đặt lệnh hay không.
 

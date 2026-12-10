@@ -1,4 +1,4 @@
-# TradeMind — VPS Downsize Migration Plan
+# Smart Trade — VPS Downsize Migration Plan
 
 | | |
 |---|---|

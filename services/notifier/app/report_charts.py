@@ -14,7 +14,7 @@ from .public_report import PublicWeeklyReport
 if TYPE_CHECKING:
     from .private_report import PrivateWeeklyReport
 
-CHART_OWNER = "TradeMind public reports"
+CHART_OWNER = "Smart Trade public reports"
 _GREEN = "#15803d"
 _RED = "#dc2626"
 _BLUE = "#2563eb"

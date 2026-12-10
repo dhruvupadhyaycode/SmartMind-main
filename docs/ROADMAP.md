@@ -1,4 +1,4 @@
-# TradeMind — Project Roadmap
+# Smart Trade — Project Roadmap
 
 > Working document. Sequencing and effort estimates assume part-time work and are
 > planning aids, not commitments. Milestones are tracked as GitHub issues #3–#11.
@@ -9,7 +9,7 @@ Last updated: 2026-08-27
 
 ## 1. Where we are today
 
-TradeMind is **live with real money** on Binance Spot (since 2026-07-27 — despite
+Smart Trade is **live with real money** on Binance Spot (since 2026-07-27 — despite
 `PROJECT.md` still saying "dry-run"; that doc is stale on this point). Long-only,
 single LLM provider, one timeframe.
 

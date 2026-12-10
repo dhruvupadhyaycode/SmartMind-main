@@ -28,7 +28,7 @@ open_browser() {
     fi
 }
 
-echo "Opening TradeMind at ${frontend_url}"
+echo "Opening Smart Trade at ${frontend_url}"
 echo "Keep this terminal open. Press Ctrl+C to disconnect."
 
 open_browser &

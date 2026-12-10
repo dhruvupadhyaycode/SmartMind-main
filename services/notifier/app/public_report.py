@@ -244,7 +244,7 @@ def render_public_report(report: PublicWeeklyReport) -> str:
     return "\n".join(
         [
             "<!-- trademind-public-report-v1 -->",
-            "# TradeMind — Báo cáo vận hành tuần",
+            "# Smart Trade — Báo cáo vận hành tuần",
             "",
             f"Kỳ báo cáo: **{start:%Y-%m-%d %H:%M} → {end:%Y-%m-%d %H:%M} UTC**.",
             "Tính từ đầu kỳ, không bao gồm thời điểm cuối kỳ.",

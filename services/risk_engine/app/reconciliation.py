@@ -90,7 +90,7 @@ async def _reconcile_open_positions(
     """Close audit positions that Freqtrade already closed via ROI/stop-loss.
 
     Those exits are autonomous safety behavior and therefore have no
-    pre-existing TradeMind SELL order for submitted-order reconciliation to
+    pre-existing Smart Trade SELL order for submitted-order reconciliation to
     discover. The entry order's trade id is the stable cross-system key.
     """
     rows = (

@@ -1,4 +1,4 @@
-# TradeMind — Short Positions (Long + Short): Implementation Plan
+# Smart Trade — Short Positions (Long + Short): Implementation Plan
 
 | | |
 |---|---|

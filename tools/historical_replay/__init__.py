@@ -1,4 +1,4 @@
-"""Offline historical replay for TradeMind's deterministic trading controls."""
+"""Offline historical replay for Smart Trade's deterministic trading controls."""
 
 import sys
 from pathlib import Path

@@ -96,7 +96,7 @@ class PrivateReportClient:
                 "\n".join(
                     [
                         _MARKER,
-                        "# TradeMind — Báo cáo nội bộ",
+                        "# Smart Trade — Báo cáo nội bộ",
                         "",
                         "Kết quả tuần, việc cần kiểm tra, snapshot tài khoản và nhật ký giao dịch.",
                         "",

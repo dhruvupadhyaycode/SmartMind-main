@@ -1,6 +1,6 @@
-# TradeMind deployment and monitoring
+# Smart Trade deployment and monitoring
 
-TradeMind is an MVP dry-run system. `DRY_RUN=true` is mandatory. Deploy it on
+Smart Trade is an MVP dry-run system. `DRY_RUN=true` is mandatory. Deploy it on
 one Docker host and keep PostgreSQL, Redis, Freqtrade, and the LLM service off
 the public network.
 

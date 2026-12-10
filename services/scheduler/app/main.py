@@ -86,7 +86,7 @@ def build_scheduler(settings: SchedulerSettings | None = None) -> AsyncIOSchedul
             ),
             args=[symbol],
             id=f"closed-candle:{symbol}",
-            name=f"TradeMind closed {settings.timeframe} candle cycle for {symbol}",
+            name=f"Smart Trade closed {settings.timeframe} candle cycle for {symbol}",
             replace_existing=True,
         )
 
@@ -98,7 +98,7 @@ def build_scheduler(settings: SchedulerSettings | None = None) -> AsyncIOSchedul
         _run_performance_snapshot,
         trigger=CronTrigger(hour=0, minute=7, timezone=timezone.utc),
         id="performance-snapshot",
-        name="TradeMind daily performance-metrics snapshot",
+        name="Smart Trade daily performance-metrics snapshot",
         replace_existing=True,
     )
     return scheduler

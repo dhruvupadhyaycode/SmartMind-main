@@ -354,7 +354,7 @@ async def test_autonomous_roi_exit_creates_order_and_closes_position(db_session_
         assert exit_order.status == OrderStatus.FILLED.value
         assert exit_order.freqtrade_trade_id == 42
         # Positive-expectancy plan M1: the synthetic exit-order path (no
-        # prior TradeMind SELL order) still resolves actual_risk_usdt via
+        # prior Smart Trade SELL order) still resolves actual_risk_usdt via
         # the entry order's RiskDecision and persists exit_reason/r_multiple.
         assert position.exit_reason == "roi"
         assert position.r_multiple == Decimal("7.3") / Decimal("10")

@@ -21,7 +21,7 @@ from .validators.response_validator import ResponseValidator
 configure_json_logging()
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="TradeMind LLM Analysis Service")
+app = FastAPI(title="Smart Trade LLM Analysis Service")
 
 
 @app.get("/health")

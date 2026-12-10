@@ -1,16 +1,16 @@
-# TradeMind
+# Smart Trade
 
 > **The LLM proposes. The Risk Engine disposes.**
 
 AI-assisted cryptocurrency trading system built around **deterministic risk controls, auditable decisions, and measurable trading performance**.
 
-TradeMind separates market analysis from trade execution: the LLM can propose a trade, but a deterministic Risk Engine decides whether that trade is allowed.
+Smart Trade separates market analysis from trade execution: the LLM can propose a trade, but a deterministic Risk Engine decides whether that trade is allowed.
 
-> ⚠️ **Experimental / Dry-run only.** TradeMind is not production-ready and should not be used with real funds.
+> ⚠️ **Experimental / Dry-run only.** Smart Trade is not production-ready and should not be used with real funds.
 
 ---
 
-## Why TradeMind?
+## Why Smart Trade?
 
 Most AI trading experiments follow a simple path:
 
@@ -18,7 +18,7 @@ Most AI trading experiments follow a simple path:
 Market → LLM → BUY → Execute
 ```
 
-TradeMind introduces a hard boundary between **AI reasoning** and **financial execution**:
+Smart Trade introduces a hard boundary between **AI reasoning** and **financial execution**:
 
 ```text
 Market Data
@@ -110,7 +110,7 @@ The LLM and Risk Engine do not have direct access to exchange credentials.
 
 The React operator console provides a single place to observe and operate the system.
 
-![TradeMind Operator Console](docs/images/dashboard.png)
+![Smart Trade Operator Console](docs/images/dashboard.png)
 
 The console currently provides visibility into:
 
@@ -169,7 +169,7 @@ The Risk Engine validates the signal before any order can be executed.
 
 ## Risk First
 
-TradeMind uses deterministic rules for the parts of trading that should not depend on an LLM.
+Smart Trade uses deterministic rules for the parts of trading that should not depend on an LLM.
 
 The Risk Engine controls:
 
@@ -202,9 +202,9 @@ System dependency failure
 
 ## Trade Journal
 
-TradeMind records the complete lifecycle of a trade rather than only its final P&L.
+Smart Trade records the complete lifecycle of a trade rather than only its final P&L.
 
-![TradeMind Trades](docs/images/trades.png)
+![Smart Trade Trades](docs/images/trades.png)
 
 A trade can include:
 
@@ -244,7 +244,7 @@ The score breakdown is persisted with the trade so the decision can be inspected
 
 ## Performance
 
-TradeMind focuses on **risk-normalized performance**, not just raw P&L.
+Smart Trade focuses on **risk-normalized performance**, not just raw P&L.
 
 Key metrics include:
 
@@ -482,7 +482,7 @@ Production
 
 ## Documentation
 
-* **[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md)** — Plain-language walkthrough with diagrams, in Vietnamese (TradeMind vận hành thế nào)
+* **[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md)** — Plain-language walkthrough with diagrams, in Vietnamese (Smart Trade vận hành thế nào)
 * **[PROJECT.md](PROJECT.md)** — Architecture, system contracts, risk rules and requirements
 * **[DEPLOYMENT.md](DEPLOYMENT.md)** — Deployment and operations
 * **[AGENTS.md](AGENTS.md)** — Development guidance for coding agents
@@ -491,7 +491,7 @@ Production
 
 ## Safety
 
-TradeMind is an experimental software project and **not financial advice**.
+Smart Trade is an experimental software project and **not financial advice**.
 
 Cryptocurrency trading involves substantial financial risk.
 

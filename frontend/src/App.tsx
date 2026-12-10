@@ -105,7 +105,7 @@ export default function App() {
           setData(null)
           setError('Invalid API key. Check ADMIN_API_KEY and try again.')
         } else {
-          setError(caught instanceof Error ? caught.message : 'Could not connect to TradeMind')
+          setError(caught instanceof Error ? caught.message : 'Could not connect to Smart Trade')
         }
       } finally {
         setLoading(false)
@@ -295,7 +295,7 @@ function Brand() {
   return (
     <div className="brand">
       <div className="brand-mark"><TrendingUp size={23} /></div>
-      <div><strong>TradeMind</strong><span>Operator console</span></div>
+      <div><strong>Smart Trade</strong><span>Operator console</span></div>
     </div>
   )
 }
@@ -320,13 +320,13 @@ function Login({ onConnect, error }: { onConnect: (key: string) => void; error: 
             <span><Bot size={17} /> LLM cannot place orders</span>
           </div>
         </div>
-        <p className="login-foot">TradeMind is self-hosted and built for a single trusted operator.</p>
+        <p className="login-foot">Smart Trade is self-hosted and built for a single trusted operator.</p>
       </section>
       <section className="login-panel">
         <form className="login-card" onSubmit={submit}>
           <div className="login-icon"><KeyRound size={25} /></div>
           <h2>Open the console</h2>
-          <p>Enter the <code>ADMIN_API_KEY</code> configured for this TradeMind deployment.</p>
+          <p>Enter the <code>ADMIN_API_KEY</code> configured for this Smart Trade deployment.</p>
           <label htmlFor="api-key">Admin API key</label>
           <div className="secret-field">
             <input

@@ -46,7 +46,7 @@ class _OpenPosition:
 
 
 class ReplaySimulator:
-    """Chronological, offline replay of deterministic TradeMind controls."""
+    """Chronological, offline replay of deterministic Smart Trade controls."""
 
     def __init__(self, config: ReplayConfig | None = None) -> None:
         self.config = config or ReplayConfig()

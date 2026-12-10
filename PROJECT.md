@@ -1,4 +1,4 @@
-# PROJECT.md — TradeMind
+# PROJECT.md — Smart Trade
 
 **Self-hosted AI-assisted cryptocurrency trading platform**
 
@@ -13,7 +13,7 @@
 
 ## 1. Executive Summary
 
-TradeMind is a self-hosted platform that uses a Large Language Model (LLM) to analyze cryptocurrency market data and propose a trading action — `BUY`, `SELL`, or `HOLD` — which is then independently validated, sized, and (if approved) executed by deterministic, non-LLM components.
+Smart Trade is a self-hosted platform that uses a Large Language Model (LLM) to analyze cryptocurrency market data and propose a trading action — `BUY`, `SELL`, or `HOLD` — which is then independently validated, sized, and (if approved) executed by deterministic, non-LLM components.
 
 The system is built on one non-negotiable architectural principle:
 
@@ -50,7 +50,7 @@ Explicitly out of scope for the MVP — do not build these unless the scope in S
 - Multiple simultaneous LLM providers, ensembling, or model voting.
 - Strategy backtesting/optimization tooling (Freqtrade's own backtesting may be used ad hoc for research, but is not a product feature).
 - Portfolio rebalancing, DCA, grid trading, or any strategy family beyond single-entry/single-exit long positions.
-- A multi-user public web application or mobile app. The browser console remains a single-operator Administration Zone client; an explicit dry-run-only Compose overlay may publish its login surface by public IP, but this does not make TradeMind a public or multi-tenant product.
+- A multi-user public web application or mobile app. The browser console remains a single-operator Administration Zone client; an explicit dry-run-only Compose overlay may publish its login surface by public IP, but this does not make Smart Trade a public or multi-tenant product.
 - Fully autonomous operation without a human-operable kill switch.
 - Horizontal scaling / multi-tenant deployment (single operator, single deployment).
 
@@ -364,7 +364,7 @@ trademind/
 
 ## 7. Domain Models
 
-Persisted entities live in PostgreSQL and are the audit system of record. Freqtrade retains its own internal trade database in a persistent SQLite volume purely for its own execution bookkeeping — `tradesv3.dryrun.sqlite` for simulation and `tradesv3.sqlite` for live execution. TradeMind does not treat it as authoritative and mirrors the state it cares about into `orders`/`positions` via the webhook, so the audit trail is stable even if Freqtrade's internal schema changes across versions. Persisting SQLite prevents Freqtrade trade IDs from being reused after routine container recreation; webhook, reconciliation, and exit-order matching still validate both the trade ID and symbol.
+Persisted entities live in PostgreSQL and are the audit system of record. Freqtrade retains its own internal trade database in a persistent SQLite volume purely for its own execution bookkeeping — `tradesv3.dryrun.sqlite` for simulation and `tradesv3.sqlite` for live execution. Smart Trade does not treat it as authoritative and mirrors the state it cares about into `orders`/`positions` via the webhook, so the audit trail is stable even if Freqtrade's internal schema changes across versions. Persisting SQLite prevents Freqtrade trade IDs from being reused after routine container recreation; webhook, reconciliation, and exit-order matching still validate both the trade ID and symbol.
 
 Every row created during a single trading-cycle run shares a `trace_id` (UUID, minted by the Scheduler at cycle start), enabling a single query to reconstruct the full decision path from signal to (eventual) position close.
 
@@ -839,8 +839,8 @@ The Risk Engine is the system's fail-closed authority. This table governs behavi
 | PostgreSQL unavailable | Risk Engine refuses to evaluate any signal (cannot read account state or write an audit row) → **fail closed, no approvals**. This is a deliberate trade-off: no audit row means no trade, ever |
 | Freqtrade balance endpoint unreachable, unauthorized, non-USDT, or malformed | Persist `RiskDecision(approved=false, reason=FREQTRADE_BALANCE_UNAVAILABLE, equity_snapshot_usdt=null)`, invalidate the Redis balance snapshot, and submit no order. Never use a configured or stale cached balance for sizing |
 | Freqtrade API unreachable at approval time | Entry: `RiskDecision(approved=true)` is written, `Order` is written as `FAILED`, and Telegram alerts immediately; entries are never retried. Exit: the market `forceexit` is retried promptly for a bounded number of attempts, then persisted as `FAILED` and alerted if still unavailable |
-| Freqtrade webhook never arrives (network blip) | Order remains `SUBMITTED`; the Risk Engine reconciliation loop polls Freqtrade's trade-detail API for orders older than 10 minutes. It also compares every PostgreSQL `OPEN` position with Freqtrade so autonomous ROI/stop-loss exits are recovered even when no TradeMind exit order existed. Unambiguous fills/exits are persisted; missing or ambiguous state remains unchanged and emits one `RECONCILIATION_REQUIRED` operator alert |
-| Binance API errors/rate limits during dry-run simulation | Handled by Freqtrade's own retry/backoff; TradeMind does not add a second retry layer on top (avoids duplicate-order risk) |
+| Freqtrade webhook never arrives (network blip) | Order remains `SUBMITTED`; the Risk Engine reconciliation loop polls Freqtrade's trade-detail API for orders older than 10 minutes. It also compares every PostgreSQL `OPEN` position with Freqtrade so autonomous ROI/stop-loss exits are recovered even when no Smart Trade exit order existed. Unambiguous fills/exits are persisted; missing or ambiguous state remains unchanged and emits one `RECONCILIATION_REQUIRED` operator alert |
+| Binance API errors/rate limits during dry-run simulation | Handled by Freqtrade's own retry/backoff; Smart Trade does not add a second retry layer on top (avoids duplicate-order risk) |
 | Telegram unreachable | Logged as a warning; never blocks or delays a trading decision — notification is best-effort, decisioning is not |
 | Any unhandled exception in the Risk Engine evaluation path | Caught at the top level, signal is marked `approved=false, reason=INTERNAL_ERROR`, exception logged with `trace_id`, Telegram alerted. **Never allowed to propagate into an approval by default.** |
 

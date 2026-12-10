@@ -426,7 +426,7 @@ async def test_weekly_summary_rolls_up_this_week_prev_week_and_since_live_separa
 
     assert len(email.sent) == 1
     subject, text, html = email.sent[0]
-    assert "TradeMind - Báo cáo tuần" in subject
+    assert "Smart Trade - Báo cáo tuần" in subject
 
     # User-requested private-report layout replaces the old email wording;
     # preserve window/cumulative checks and assert both inline chart references.

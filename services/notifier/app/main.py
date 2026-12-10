@@ -523,14 +523,14 @@ Vị thế đang mở: <strong>{status["open_positions"]}</strong>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="supported-color-schemes" content="light">
-<title>TradeMind - Báo cáo tuần</title>
+<title>Smart Trade - Báo cáo tuần</title>
 </head>
 <body style="margin:0;padding:0;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;padding:24px 12px;">
 <tr><td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;">
 <tr><td style="padding:24px 28px 0;">
-<div style="font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#4f46e5;">TradeMind</div>
+<div style="font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#4f46e5;">Smart Trade</div>
 <div style="font-size:19px;font-weight:700;color:#111827;margin-top:4px;">Báo cáo hiệu quả giao dịch tuần</div>
 <div style="font-size:13px;color:#6b7280;margin-top:2px;">{window_start.date().isoformat()} &rarr; {window_end.date().isoformat()} (UTC)</div>
 </td></tr>
@@ -560,7 +560,7 @@ trong từng giai đoạn. Không tính lãi/lỗ tạm tính của các vị th
 {killswitch_row}
 {account_row}
 <tr><td style="padding:20px 28px;">
-<div style="font-size:11px;color:#9ca3af;border-top:1px solid #f0f1f3;padding-top:14px;">Báo cáo tuần tự động từ dịch vụ thông báo của TradeMind.</div>
+<div style="font-size:11px;color:#9ca3af;border-top:1px solid #f0f1f3;padding-top:14px;">Báo cáo tuần tự động từ dịch vụ thông báo của Smart Trade.</div>
 </td></tr>
 </table>
 </td></tr>
@@ -590,7 +590,7 @@ async def _send_weekly_pnl_summary(
         archive_repository=settings.weekly_email_archive_repository,
     )
     start = window_end - timedelta(days=7)
-    subject = f"TradeMind - Báo cáo tuần {start.date()} đến {window_end.date()}"
+    subject = f"Smart Trade - Báo cáo tuần {start.date()} đến {window_end.date()}"
     sent = await email.send_email(
         subject, content.text, content.html, chart_png=content.chart_png, equity_png=content.equity_png,
     )

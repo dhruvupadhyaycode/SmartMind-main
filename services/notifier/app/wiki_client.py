@@ -38,9 +38,9 @@ class WikiClient:
             "GIT_CONFIG_VALUE_0": f"Authorization: Basic {credential}",
             "GIT_CONFIG_KEY_1": "http.followRedirects", "GIT_CONFIG_VALUE_1": "false",
             "GIT_CONFIG_KEY_2": "core.hooksPath", "GIT_CONFIG_VALUE_2": os.devnull,
-            "GIT_AUTHOR_NAME": "TradeMind Reports",
+            "GIT_AUTHOR_NAME": "Smart Trade Reports",
             "GIT_AUTHOR_EMAIL": "reports@users.noreply.github.com",
-            "GIT_COMMITTER_NAME": "TradeMind Reports",
+            "GIT_COMMITTER_NAME": "Smart Trade Reports",
             "GIT_COMMITTER_EMAIL": "reports@users.noreply.github.com",
         }
 
@@ -80,7 +80,7 @@ class WikiClient:
                  and p.read_text().startswith(_MARKER)), reverse=True,
             )
             self._write_owned(wiki / "Operations-Reports.md", "\n".join([
-                _MARKER, "# TradeMind — Lịch sử báo cáo tuần", "",
+                _MARKER, "# Smart Trade — Lịch sử báo cáo tuần", "",
                 "Báo cáo tổng hợp công khai. Mỗi trang ghi rõ khoảng thời gian UTC.", "",
                 *[f"- [{page.removeprefix('Weekly-')}]({page})" for page in pages], "",
             ]))
